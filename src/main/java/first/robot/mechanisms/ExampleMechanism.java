@@ -1,0 +1,125 @@
+// Copyright (c) FIRST and other WPILib contributors.
+// Open Source Software; you can modify and/or share it under the terms of
+// the WPILib BSD license file in the root directory of this project.
+
+package first.robot.mechanisms;
+
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Mechanism;
+import org.wpilib.command3.Trigger;
+import org.wpilib.hardware.bus.CANPort;
+
+import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.configs.TalonFXSConfiguration;
+import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.hardware.TalonFXS;
+import com.ctre.phoenix6.signals.MotorArrangementValue;
+
+import org.wpilib.hardware.discrete.DigitalInput;
+
+/** An example class demonstrating basic use of mechanisms and commands. */
+public class ExampleMechanism implements Mechanism {
+  public final Trigger exampleCondition = new Trigger(() -> false);
+  private final TalonFX motor1 = new TalonFX(2, new CANBus(CANPort.CAN_S0));
+  private final TalonFXS motor2 = new TalonFXS(3, new CANBus(CANPort.CAN_S0));
+
+  // Access Smart I/O port 0 as a Digital Input
+  private final DigitalInput bottomLimit = new DigitalInput(0);
+
+ // Invert .get() with '!' if using a normally-open switch wired to Signal and Ground
+  public final Trigger atTopLimit = new Trigger(() -> !bottomLimit.get());
+  
+
+  public ExampleMechanism() {
+    // Configure the TalonFXS for basic use
+    TalonFXSConfiguration configs = new TalonFXSConfiguration();
+
+    // Make sure the motor arrangement is configured correctly
+    configs.Commutation.MotorArrangement = MotorArrangementValue.Minion_JST;
+
+    // Apply the configuration to the motor
+    motor2.getConfigurator().apply(configs);
+  }
+
+
+  public void setDefaultCommand(Command idle) {
+    Mechanism.super.setDefaultCommand(idle());
+  }
+
+  
+  public Command idle() {
+    return run(coroutine -> {
+          System.out.println("Motors Stop");
+          while (true) {
+            motor1.setThrottle(0.0);
+            motor2.setThrottle(0.0);
+            coroutine.yield();
+          }
+        })
+        .named("Motor Stop");
+  }
+
+
+  public Command feed1() {
+    return run(coroutine -> {
+          System.out.println("Motor 1 half Speed!");
+          while (true) {
+            motor1.setThrottle(.50);
+            //motor2.setThrottle(0.0);
+            coroutine.yield();
+          }
+        })
+        .named("Set m1 half Throttle");
+  }
+
+
+  public Command feed2() {
+    return run(coroutine -> {
+          System.out.println("Motor 2 half Speed!");
+          while (true) {
+            motor2.setThrottle(.50);      
+            //motor1.setThrottle(0);    
+            coroutine.yield();
+          }
+        })
+        .named("Set m2 half Throttle");
+  }
+
+
+  // Option 1: Cleanest approach using coroutine.waitUntil()
+  public Command moveDownUntilLimit() {
+    return run(coroutine -> {
+      // Check immediately so we don't briefly drive into an already-pressed switch
+      boolean limitPressed = bottomLimit.get();
+      if (limitPressed) {
+        motor1.setThrottle(-0.3);
+        coroutine.waitUntil(() -> !bottomLimit.get());
+      }
+      motor1.setThrottle(0);
+    }).named("Move Down Until Limit");
+  }
+
+  /**
+   * An example command that requires this mechanism. Only one command that requires this mechanism
+   * may run at a time - if a command is already running, this command will interrupt it.
+   *
+   * <p>This example runs indefinitely and prints a message every time it executes.
+   *
+   * @return An example command.
+   */
+  public Command exampleCommand() {
+    return run(coroutine -> {
+          int runCount = 0;
+          while (true) {
+            runCount++;
+            System.out.println("Example command run #" + runCount);
+            coroutine.yield();
+          }
+        })
+        .named("Example Command");
+  }
+
+  public void periodic() {
+    // This method will be called once per scheduler run
+  }
+}
