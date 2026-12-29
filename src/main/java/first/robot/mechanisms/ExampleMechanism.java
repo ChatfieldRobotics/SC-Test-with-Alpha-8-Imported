@@ -49,7 +49,7 @@ public class ExampleMechanism implements Mechanism {
   
   public Command idle() {
     return run(coroutine -> {
-          System.out.println("Motors Stop");
+          //System.out.println("Motors Stop");
           while (true) {
             motor1.setThrottle(0.0);
             motor2.setThrottle(0.0);
@@ -62,7 +62,7 @@ public class ExampleMechanism implements Mechanism {
 
   public Command feed1() {
     return run(coroutine -> {
-          System.out.println("Motor 1 half Speed!");
+          //System.out.println("Motor 1 half Speed!");
           while (true) {
             motor1.setThrottle(.50);
             //motor2.setThrottle(0.0);
@@ -75,7 +75,7 @@ public class ExampleMechanism implements Mechanism {
 
   public Command feed2() {
     return run(coroutine -> {
-          System.out.println("Motor 2 half Speed!");
+          //System.out.println("Motor 2 half Speed!");
           while (true) {
             motor2.setThrottle(.50);      
             //motor1.setThrottle(0);    
