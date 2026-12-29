@@ -41,6 +41,12 @@ public class ExampleMechanism implements Mechanism {
 
     // Apply the configuration to the motor
     motor2.getConfigurator().apply(configs);
+
+
+    //These next three lines are just to make sure the libraries are loaded and the motors are stopped when the robot is enabled
+    motor1.setThrottle(0);
+    //motor2.setThrottle(0);  //Not needed as the previous line loads it
+    //motor3.setThrottle(0);  
   }
 
 
