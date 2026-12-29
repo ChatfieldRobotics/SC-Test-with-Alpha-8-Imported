@@ -14,6 +14,7 @@ import com.ctre.phoenix6.configs.TalonFXSConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.hardware.TalonFXS;
 import com.ctre.phoenix6.signals.MotorArrangementValue;
+import com.revrobotics.spark.SparkMax;
 
 import org.wpilib.hardware.discrete.DigitalInput;
 
@@ -22,6 +23,7 @@ public class ExampleMechanism implements Mechanism {
   public final Trigger exampleCondition = new Trigger(() -> false);
   private final TalonFX motor1 = new TalonFX(2, new CANBus(CANPort.CAN_S0));
   private final TalonFXS motor2 = new TalonFXS(3, new CANBus(CANPort.CAN_S0));
+  private final SparkMax motor3 = new SparkMax(CANPort.CAN_S0, 7, SparkMax.MotorType.kBrushless);
 
   // Access Smart I/O port 0 as a Digital Input
   private final DigitalInput bottomLimit = new DigitalInput(0);
@@ -53,6 +55,7 @@ public class ExampleMechanism implements Mechanism {
           while (true) {
             motor1.setThrottle(0.0);
             motor2.setThrottle(0.0);
+            motor3.setThrottle(0.0);
             coroutine.yield();
           }
         })
@@ -85,6 +88,17 @@ public class ExampleMechanism implements Mechanism {
         .named("Set m2 half Throttle");
   }
 
+  public Command feed3() {
+    return run(coroutine -> {
+          //System.out.println("Motor 3 half Speed!");
+          while (true) {
+            motor3.setThrottle(.50);      
+            //motor1.setThrottle(0);    
+            coroutine.yield();
+          }
+        })
+        .named("Set m3 half Throttle");
+  }
 
   // Option 1: Cleanest approach using coroutine.waitUntil()
   public Command moveDownUntilLimit() {
@@ -112,7 +126,7 @@ public class ExampleMechanism implements Mechanism {
           int runCount = 0;
           while (true) {
             runCount++;
-            System.out.println("Example command run #" + runCount);
+            //System.out.println("Example command run #" + runCount);
             coroutine.yield();
           }
         })

@@ -17,6 +17,10 @@ public class ExampleTeleop implements OpMode {
     robot.exampleController.rightBumper().whileTrue(robot.exampleMechanism.feed2());
     robot.exampleController.rightBumper().whileFalse(robot.exampleMechanism.idle());
 
+    robot.exampleController.b().whileTrue(robot.exampleMechanism.feed3());
+    robot.exampleController.b().whileFalse(robot.exampleMechanism.idle());
+
+
     robot.exampleController.x().onTrue(robot.exampleMechanism.moveDownUntilLimit());
   }
 }
