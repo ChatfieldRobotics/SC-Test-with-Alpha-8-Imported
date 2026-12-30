@@ -28,8 +28,8 @@ public class ExampleMechanism implements Mechanism {
   // Access Smart I/O port 0 as a Digital Input
   private final DigitalInput bottomLimit = new DigitalInput(0);
 
- // Invert .get() with '!' if using a normally-open switch wired to Signal and Ground
-  public final Trigger atTopLimit = new Trigger(() -> !bottomLimit.get());
+ // public final Trigger atTopLimit = new Trigger(() -> !bottomLimit.get());
+ public final Trigger atTop = new Trigger(() -> motor1.getPosition().getValueAsDouble() >= 25.0);
   
 
   public ExampleMechanism() {
@@ -46,7 +46,7 @@ public class ExampleMechanism implements Mechanism {
     //These next three lines are just to make sure the libraries are loaded and the motors are stopped when the robot is enabled
     motor1.setThrottle(0);
     //motor2.setThrottle(0);  //Not needed as the previous line loads it
-    //motor3.setThrottle(0);  
+    motor3.setThrottle(0);  
   }
 
 
