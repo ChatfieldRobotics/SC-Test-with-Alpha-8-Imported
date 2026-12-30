@@ -31,9 +31,7 @@ public class ExampleMechanism implements Mechanism {
  // public final Trigger atTopLimit = new Trigger(() -> !bottomLimit.get());
  public final Trigger atTop = new Trigger(() -> motor1.getPosition().getValueAsDouble() >= 250.0);
  public final Trigger encoderAtBottom = new Trigger(() -> motor1.getPosition().getValueAsDouble() <= 0.0); 
- public final Trigger bottomLimitSwitchPressed = new Trigger(() -> bottomLimit.get());
-
-
+ public final Trigger bottomStop = new Trigger (() -> !bottomLimit.get() || motor1.getPosition().getValueAsDouble() <= 0.0);
 
   public ExampleMechanism() {
     // Configure the TalonFXS for basic use
@@ -116,7 +114,7 @@ public class ExampleMechanism implements Mechanism {
       boolean limitPressed = bottomLimit.get();
       if (limitPressed) {
         motor1.setThrottle(-0.5);
-        coroutine.waitUntil( encoderAtBottom::getAsBoolean);
+        coroutine.waitUntil( bottomStop::getAsBoolean );
       }
       motor1.setThrottle(0);
       if(!bottomLimit.get()) {
