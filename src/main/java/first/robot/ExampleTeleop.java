@@ -22,5 +22,6 @@ public class ExampleTeleop implements OpMode {
 
 
     robot.exampleController.x().onTrue(robot.exampleMechanism.moveDownUntilLimit());
+    robot.exampleController.y().onTrue(robot.exampleMechanism.moveToTop());
   }
 }

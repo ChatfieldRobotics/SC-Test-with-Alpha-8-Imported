@@ -29,8 +29,11 @@ public class ExampleMechanism implements Mechanism {
   private final DigitalInput bottomLimit = new DigitalInput(0);
 
  // public final Trigger atTopLimit = new Trigger(() -> !bottomLimit.get());
- public final Trigger atTop = new Trigger(() -> motor1.getPosition().getValueAsDouble() >= 25.0);
-  
+ public final Trigger atTop = new Trigger(() -> motor1.getPosition().getValueAsDouble() >= 250.0);
+ public final Trigger encoderAtBottom = new Trigger(() -> motor1.getPosition().getValueAsDouble() <= 0.0); 
+ public final Trigger bottomLimitSwitchPressed = new Trigger(() -> bottomLimit.get());
+
+
 
   public ExampleMechanism() {
     // Configure the TalonFXS for basic use
@@ -112,11 +115,27 @@ public class ExampleMechanism implements Mechanism {
       // Check immediately so we don't briefly drive into an already-pressed switch
       boolean limitPressed = bottomLimit.get();
       if (limitPressed) {
-        motor1.setThrottle(-0.3);
-        coroutine.waitUntil(() -> !bottomLimit.get());
+        motor1.setThrottle(-0.5);
+        coroutine.waitUntil( encoderAtBottom::getAsBoolean);
       }
       motor1.setThrottle(0);
+      if(!bottomLimit.get()) {
+             motor1.setPosition(0); //Set encoder position to 0 when limit switch is pressed
+      }
     }).named("Move Down Until Limit");
+  }
+
+  public Command moveToTop() {
+    return run(coroutine -> {
+         
+          
+            motor1.setThrottle(.50);      
+              
+            coroutine.waitUntil(() -> atTop.getAsBoolean());
+          
+          motor1.setThrottle(0);
+        })
+        .named("Move Up until limit");
   }
 
   /**
