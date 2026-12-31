@@ -42,11 +42,12 @@ public class ExampleMechanism implements Mechanism {
     config1.MotorOutput.NeutralMode = NeutralModeValue.Brake;
     motor1.getConfigurator().apply(config1);
 
-    
+
     // Configure the TalonFXS for basic use
     TalonFXSConfiguration config2 = new TalonFXSConfiguration();
     // Make sure the motor arrangement is configured correctly
     config2.Commutation.MotorArrangement = MotorArrangementValue.Minion_JST;
+    config2.MotorOutput.NeutralMode = NeutralModeValue.Brake;
     // Apply the configuration to the motor
     motor2.getConfigurator().apply(config2);
 
