@@ -10,9 +10,11 @@ import org.wpilib.command3.Trigger;
 import org.wpilib.hardware.bus.CANPort;
 
 import com.ctre.phoenix6.CANBus;
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.configs.TalonFXSConfiguration;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.hardware.TalonFXS;
+import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.MotorArrangementValue;
 import com.revrobotics.spark.SparkMax;
 
@@ -35,14 +37,18 @@ public class ExampleMechanism implements Mechanism {
  public final Trigger bottomStop = new Trigger (() -> !bottomLimit.get() || motor1.getPosition().getValueAsDouble() <= 0.0);
 
   public ExampleMechanism() {
+    // Configure the TalonFX for basic use
+    TalonFXConfiguration config1 = new TalonFXConfiguration();
+    config1.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+    motor1.getConfigurator().apply(config1);
+
+    
     // Configure the TalonFXS for basic use
-    TalonFXSConfiguration configs = new TalonFXSConfiguration();
-
+    TalonFXSConfiguration config2 = new TalonFXSConfiguration();
     // Make sure the motor arrangement is configured correctly
-    configs.Commutation.MotorArrangement = MotorArrangementValue.Minion_JST;
-
+    config2.Commutation.MotorArrangement = MotorArrangementValue.Minion_JST;
     // Apply the configuration to the motor
-    motor2.getConfigurator().apply(configs);
+    motor2.getConfigurator().apply(config2);
 
 
     //These next three lines are just to make sure the libraries are loaded and the motors are stopped when the robot is enabled
