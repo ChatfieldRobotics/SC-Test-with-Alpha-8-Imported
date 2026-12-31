@@ -11,7 +11,7 @@ import org.wpilib.opmode.Teleop;
 public class ExampleTeleop implements OpMode {
   public ExampleTeleop(Robot robot) {
     //robot.exampleController.rightStick().whileTrue(robot.exampleMechanism.exampleCommand());
-    robot.exampleController.leftBumper().whileTrue(robot.exampleMechanism.feed1());
+    robot.exampleController.leftBumper().whileTrue(robot.exampleMechanism.feed1(200));
     robot.exampleController.leftBumper().whileFalse(robot.exampleMechanism.idle());
     
     robot.exampleController.rightBumper().whileTrue(robot.exampleMechanism.feed2());
@@ -23,5 +23,11 @@ public class ExampleTeleop implements OpMode {
 
     robot.exampleController.x().onTrue(robot.exampleMechanism.moveDownUntilLimit());
     robot.exampleController.y().onTrue(robot.exampleMechanism.moveToTop());
+
+
+    robot.exampleController.dpadDown().onTrue(robot.exampleMechanism.feed1(0));
+    robot.exampleController.dpadUp().onTrue(robot.exampleMechanism.feed1(200));
+    robot.exampleController.dpadRight().onTrue(robot.exampleMechanism.feed1(100));
+    robot.exampleController.dpadLeft().onTrue(robot.exampleMechanism.feed1(50));
   }
 }

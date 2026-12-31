@@ -12,11 +12,13 @@ import org.wpilib.hardware.bus.CANPort;
 import com.ctre.phoenix6.CANBus;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.configs.TalonFXSConfiguration;
+import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.hardware.TalonFXS;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import com.ctre.phoenix6.signals.MotorArrangementValue;
 import com.revrobotics.spark.SparkMax;
+
 
 import org.wpilib.hardware.discrete.DigitalInput;
 import org.wpilib.telemetry.Telemetry;
@@ -35,13 +37,30 @@ public class ExampleMechanism implements Mechanism {
  public final Trigger atTop = new Trigger(() -> motor1.getPosition().getValueAsDouble() >= 250.0);
  public final Trigger encoderAtBottom = new Trigger(() -> motor1.getPosition().getValueAsDouble() <= 0.0); 
  public final Trigger bottomStop = new Trigger (() -> !bottomLimit.get() || motor1.getPosition().getValueAsDouble() <= 0.0);
+  
+  final MotionMagicVoltage m_request = new MotionMagicVoltage(0);
 
   public ExampleMechanism() {
+    
+    var talonFXConfigs = new TalonFXConfiguration();
+
+    var slot0Configs = talonFXConfigs.Slot0;
+    slot0Configs.kS = 0.25;
+    slot0Configs.kV = 0.12;
+    slot0Configs.kA = 0.01;
+    slot0Configs.kP = 4.8;
+    slot0Configs.kI = 0;
+    slot0Configs.kD = 0.1;
+
+    var motionMagicConfigs = talonFXConfigs.MotionMagic;
+    motionMagicConfigs.MotionMagicCruiseVelocity = 80;
+    motionMagicConfigs.MotionMagicAcceleration = 160;
+    motionMagicConfigs.MotionMagicJerk = 1600;
+
     // Configure the TalonFX for basic use
     TalonFXConfiguration config1 = new TalonFXConfiguration();
     config1.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-    motor1.getConfigurator().apply(config1);
-
+    motor1.getConfigurator().apply(talonFXConfigs);
 
     // Configure the TalonFXS for basic use
     TalonFXSConfiguration config2 = new TalonFXSConfiguration();
@@ -50,6 +69,8 @@ public class ExampleMechanism implements Mechanism {
     config2.MotorOutput.NeutralMode = NeutralModeValue.Brake;
     // Apply the configuration to the motor
     motor2.getConfigurator().apply(config2);
+
+
 
 
     //These next three lines are just to make sure the libraries are loaded and the motors are stopped when the robot is enabled
@@ -77,15 +98,20 @@ public class ExampleMechanism implements Mechanism {
         .named("Motor Stop");
   }
 
-
-  public Command feed1() {
+  // Motion MAGIC
+  public Command feed1(double position) {
     return run(coroutine -> {
           //System.out.println("Motor 1 half Speed!");
           while (true) {
-            motor1.setThrottle(.50);
+            motor1.setControl(m_request.withPosition(position));
+            // motor1.setThrottle(.50);
             //motor2.setThrottle(0.0);
             coroutine.yield();
+            if(!bottomLimit.get()) {
+            motor1.setPosition(0);
           }
+          }
+          
         })
         .named("Set m1 half Throttle");
   }
@@ -143,6 +169,8 @@ public class ExampleMechanism implements Mechanism {
         })
         .named("Move Up until limit");
   }
+
+
 
   /**
    * An example command that requires this mechanism. Only one command that requires this mechanism
