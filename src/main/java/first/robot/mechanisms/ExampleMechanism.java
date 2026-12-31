@@ -17,6 +17,7 @@ import com.ctre.phoenix6.signals.MotorArrangementValue;
 import com.revrobotics.spark.SparkMax;
 
 import org.wpilib.hardware.discrete.DigitalInput;
+import org.wpilib.telemetry.Telemetry;
 
 /** An example class demonstrating basic use of mechanisms and commands. */
 public class ExampleMechanism implements Mechanism {
@@ -158,5 +159,6 @@ public class ExampleMechanism implements Mechanism {
 
   public void periodic() {
     // This method will be called once per scheduler run
+    Telemetry.log("Elevator Motor Encoder", motor1.getPosition().getValueAsDouble());
   }
 }
