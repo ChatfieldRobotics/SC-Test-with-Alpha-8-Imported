@@ -195,5 +195,6 @@ public class ExampleMechanism implements Mechanism {
   public void periodic() {
     // This method will be called once per scheduler run
     Telemetry.log("Elevator Motor Encoder", motor1.getPosition().getValueAsDouble());
+    Telemetry.log("Elevator Velocity", motor1.getVelocity().getValueAsDouble());
   }
 }
